@@ -18,7 +18,8 @@ def fetch(url,expected):
     part=dest.with_suffix(dest.suffix+'.part')
     off=part.stat().st_size if part.exists() else 0
     if not verify(part,expected):
-        req=Request(url,headers={'Range':'bytes=%d-'%off} if off else {})
+        req=Request(url,headers={'User-Agent':'PaperSpace/10.10 (Windows; model downloader)'})
+        if off:req.add_header('Range','bytes=%d-'%off)
         with urlopen(req,timeout=90) as response:
             if response.status!=206:off=0
             elif not response.headers.get('Content-Range','').startswith('bytes %d-'%off):
