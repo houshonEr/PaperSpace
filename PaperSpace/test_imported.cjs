@@ -1,0 +1,171 @@
+const assert = require('node:assert/strict')
+const { chromium } = require(process.env.USERPROFILE+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+const [url,root] = process.argv.slice(2)
+assert.equal(url, 'http://127.0.0.1:18776')
+;(async () => {
+ const browser = await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true})
+ const ctx = await browser.newContext({viewport:{width:1440,height:920}})
+ ctx.setDefaultTimeout(6500)
+ const page = await ctx.newPage(), errors = []
+ page.on('pageerror', e => errors.push(e.message))
+ page.on('console', msg=>{ if(msg.type()==='error' && !msg.text().startsWith('Failed to load resource')) console.error(msg.text()) })
+ await page.addInitScript(() => {
+   navigator.clipboard.writeText = async text => { window.copied = text }
+ })
+ const click = id => page.click('#'+id)
+ const width = async sel => (await page.locator(sel).boundingBox()).width
+ const shot = async name => {
+   if (process.env.PS_SHOTS) await page.screenshot({path:process.env.PS_SHOTS+'/'+name+'.png'})
+ }
+ async function drag(sel, side, delta) {
+   const handle = page.locator('[data-side="'+side+'"]')
+   const start = await width(sel)
+   const box = await handle.boundingBox()
+   const x = box.x + box.width/2, y = box.y + box.height/2
+   await page.mouse.move(x,y)
+   await page.mouse.down()
+   await page.mouse.move(x + delta*(side==='right'?-1:1), y, {steps:5})
+   await page.mouse.up()
+   const end = await width(sel)
+   assert(Math.abs(end-start-delta)<1.1, JSON.stringify({sel,start,end,delta}))
+   return end
+ }
+ try {
+   await page.goto(url)
+   await page.waitForSelector('[data-id]')
+   const papers = (await (await ctx.request.get(url+'/state')).json()).rows
+   const [a,b] = papers.map(p=>p.sha256)
+   await drag('#librarySidebar','left',47)
+   await drag('#detail','right',51)
+   await page.reload()
+   assert.equal(await width('#librarySidebar'),265)
+   await page.dblclick('[data-side=left]')
+   assert.equal(await width('#librarySidebar'),218)
+   const reader = url+'/reader/'+a+'#panel=summary'
+   await page.goto(reader)
+   await page.waitForSelector('#summaryPanel')
+   await drag('#sidebar','left',-42)
+   const wide = await drag('#summaryPanel','right',57)
+   await page.reload()
+   await page.waitForSelector('#summaryPanel')
+   assert.equal(await width('#summaryPanel'),wide)
+   assert.equal(await width('#sidebar'),246)
+   await page.locator('[data-side=left]').press('ArrowRight')
+   assert.equal(await width('#sidebar'),256)
+   for (const [btn,panel] of [['infoBtn','info'],['notesBtn','notesPanel'],['modeBilingualBtn','bilingualPanel']]) {
+     await click(btn)
+     await drag('#'+panel,'right',38)
+   }
+   await click('summaryBtn')
+   assert.equal(await width('#summaryPanel'),wide)
+   console.log('Grid and reader drag, keyboard, reset, shared space and persistence OK')
+   await click('sumTabImport')
+   await page.waitForSelector('#importEdit:enabled')
+   assert(!await page.isVisible('#importExport') && !await page.isVisible('#importCopy'))
+   await click('copyPrompt')
+   const prompt = await page.evaluate(()=>window.copied)
+   assert.equal(prompt,await page.textContent('#importPrompt'))
+   for (const label of ['一句话','研究背景','研究方法','重要结论','相关研究方向']) assert(prompt.includes(label))
+   await click('importEdit')
+   await page.fill('#importText','## 一句话读懂\n**研究内容**\n<img src=x onerror=alert()>')
+   await click('importSave')
+   await page.waitForSelector('#importResult')
+   assert.equal(await page.locator('#importResult img').count(),0)
+   assert.equal(await page.textContent('#importResult p strong'),'研究内容')
+   await page.reload()
+   await click('sumTabImport')
+   await page.waitForSelector('#importResult')
+   assert(await page.isVisible('#importPrompt'))
+   assert(!await page.isVisible('#importEditor'))
+   assert((await page.innerText('#importResult')).includes('研究内容'))
+   const raw='## 一句话读懂\n**研究内容**\n<img src=x onerror=alert()>'
+   await click('importCopy')
+   assert.equal(await page.evaluate(()=>window.copied),raw)
+   const [download]=await Promise.all([page.waitForEvent('download'),click('importExport')])
+   assert.equal(download.suggestedFilename(),papers[0].title+'-导入总结.md')
+   assert.equal(require('node:fs').readFileSync(await download.path(),'utf8'),raw)
+   await click('togglePrompt')
+   assert(!await page.isVisible('#importPrompt'))
+   await click('copyPrompt')
+   assert.equal(await page.evaluate(()=>window.copied),prompt)
+   await page.reload()
+   await click('sumTabImport')
+   await page.waitForSelector('#importResult')
+   assert(!await page.isVisible('#importPrompt'))
+   await click('togglePrompt')
+   await click('importEdit')
+   assert(!await page.isVisible('#importExport') && !await page.isVisible('#importCopy'))
+   for(const n of [100001,100000]){
+     await page.evaluate(n=>{
+       const input=document.getElementById('importText')
+       input.value='文'.repeat(n-1)+'🔬'
+       input.dispatchEvent(new Event('input',{bubbles:true}))
+     },n)
+     assert.equal(await page.isVisible('#importLimitHint'),n>100000)
+     assert.equal(await page.isDisabled('#importSave'),n>100000)
+     assert((await page.innerText('#importCount')).startsWith(String(n)))
+   }
+   await click('importCancel')
+   await page.waitForSelector('#importEdit:enabled')
+   console.log('5.1 copy, exact UTF-8 Markdown, prompt preference and Unicode limit OK')
+   const headers = {'X-Key':await page.getAttribute('meta[name=paper-token]','content'),Origin:url}
+   const api = url+'/imported-summary/'
+   for(const [version,content,code] of [[0,'覆盖',409],[1,' ',400],[1,'x'.repeat(100001),400]]) {
+     const res=await ctx.request.post(api+a,{headers,data:{version,content}})
+     assert.equal(res.status(),code)
+   }
+   assert.equal((await ctx.request.post(api+a,{data:{version:1,content:'no'}})).status(),403)
+   assert.equal((await (await ctx.request.get(api+b)).json()).version,0)
+   console.log('Prompt, saved reply, XSS, isolation, conflicts and validation OK')
+   await click('importEdit')
+   await page.setInputFiles('#importFile', root+'/summary.txt')
+   await page.waitForFunction(()=>document.querySelector('#importText').value==='中文文本\n第二行')
+   await click('importCancel')
+   await page.waitForSelector('#importEdit:enabled')
+   await click('importEdit')
+   await page.evaluate(()=>{
+     const data = new DataTransfer()
+     data.items.add(new File(['# 方法\n对比研究'], '研究.md'))
+     document.querySelector('#importText').dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}))
+   })
+   await page.waitForFunction(()=>document.querySelector('#importText').value==='# 方法\n对比研究')
+   await click('importCancel')
+   await click('importEdit')
+   await page.setInputFiles('#importFile',{name:'bad.docx',mimeType:'application/octet-stream',buffer:Buffer.from('oops')})
+   await page.waitForSelector('#importStatus.error')
+   assert((await page.inputValue('#importText')).includes('研究内容'))
+   if (process.env.PS_DOC) {
+     await page.setInputFiles('#importFile', process.env.PS_DOC)
+     await page.waitForFunction(()=>document.querySelector('#importText').value==='旧版总结\n实验数据')
+     await click('importCancel')
+     await click('importEdit')
+   }
+   await page.setInputFiles('#importFile',root+'/summary.docx')
+   await page.waitForFunction(()=>document.querySelector('#importText').value==='研究方法\n对照实验\n第三行')
+   await page.fill('#importText','## 一句话读懂\n这项研究比较了两种方法在不同条件下的表现。\n## 研究背景\n已有工作很少在相同条件下比较两种方法。\n## 研究方法\n采用对照实验，控制样本量与测试环境。\n## 重要结论\n两种方法的平均误差接近，方法 A 耗时更短。\n## 相关研究方向\n实验设计可借鉴其控制变量的方式。')
+   await page.press('#importText','Control+s')
+   await page.waitForSelector('#importResult')
+   await page.waitForFunction(()=>document.querySelector('#importResult').innerText.includes('对照实验'))
+   await shot('saved')
+   await page.setViewportSize({width:390,height:780})
+   await page.waitForSelector('#summaryPanel',{state:'hidden'})
+   await click('themeBtn')
+   await click('summaryBtn')
+   await page.waitForSelector('#importResult')
+   await shot('narrow')
+   await click('importEdit')
+   await page.waitForSelector('#importEditor')
+   await shot('edit')
+   assert(await page.evaluate(()=>['sumImportPane','importEditor'].every(id=>{
+     const el=document.getElementById(id)
+     return el.scrollWidth<=el.clientWidth+1
+   })))
+   await click('importCancel')
+   assert.deepEqual(errors,[])
+   console.log('TXT, Markdown paste, DOCX, damaged file, edit, cancellation and narrow view OK')
+ } catch(err) {
+   console.error(errors)
+   await shot('failed')
+   throw err
+ } finally { await browser.close() }
+})().catch(err=>{console.error(err);process.exitCode=1})

@@ -1,0 +1,5 @@
+pymupdf==2.2
+ctranslate2==4.9.4
+sentencepiece==0.2.3
+llama-cpp-python @ https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.19/llama_cpp_python-0.3.19-cp311-cp311-win_amd64.whl#sha256=6ac5093812742a5b7c6836a7507404be6c143b60aa1281644039256abbbfd12a
+olefile==0.47

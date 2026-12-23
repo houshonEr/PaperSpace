@@ -1,0 +1,483 @@
+/* 5.4 Reading export button and native dialog */
+
+#exportBtn {
+  color: var(--muted);
+  white-space: nowrap;
+}
+#exportBtn:hover:not(:disabled) {
+  color: var(--accent);
+}
+#exportBtn[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--tint);
+  font-weight: 600;
+}
+
+#exportDialog {
+  padding: 0;
+  margin: auto;
+  width: min(500px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: min(88dvh, 720px);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 56px rgba(15, 36, 48, 0.24);
+  overflow: hidden;
+  font: 14px/1.5 "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  box-sizing: border-box;
+}
+#exportDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#exportDialog::backdrop {
+  background: rgba(15, 32, 43, 0.44);
+  backdrop-filter: blur(2px);
+}
+body.dark #exportDialog {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+}
+body.dark #exportDialog::backdrop {
+  background: rgba(5, 11, 16, 0.68);
+}
+
+#exportDialog *,
+#exportDialog *::before,
+#exportDialog *::after {
+  box-sizing: border-box;
+}
+
+.ps-ex-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(88dvh, 720px);
+  min-height: 0;
+}
+
+.ps-ex-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px 13px;
+  border-bottom: 1px solid var(--edge);
+  flex: none;
+}
+.ps-ex-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+#exportDialogTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.ps-ex-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: var(--tint);
+  color: var(--accent);
+  white-space: nowrap;
+}
+#exportClose {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+#exportClose:hover:not(:disabled) {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.ps-ex-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scrollbar-width: thin;
+}
+
+.ps-ex-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  border: 1px solid transparent;
+}
+.ps-ex-banner-warn {
+  background: color-mix(in srgb, var(--warn) 10%, var(--paper));
+  border-color: color-mix(in srgb, var(--warn) 32%, var(--edge));
+  color: var(--warn);
+}
+.ps-ex-banner-info {
+  background: var(--soft);
+  border-color: var(--edge);
+  color: var(--muted);
+}
+.ps-ex-banner-error {
+  background: color-mix(in srgb, var(--warn) 11%, var(--paper));
+  border-color: color-mix(in srgb, var(--warn) 36%, var(--edge));
+  color: var(--warn);
+}
+.ps-ex-banner-success {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--edge));
+  color: var(--accent);
+}
+.ps-ex-banner-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#exportLoadState {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 13px;
+}
+#exportLoadState[data-state="error"] {
+  background: color-mix(in srgb, var(--warn) 10%, var(--paper));
+  border-color: color-mix(in srgb, var(--warn) 34%, var(--edge));
+  color: var(--warn);
+}
+
+#exportBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ps-ex-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ps-ex-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ps-ex-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ps-ex-summary {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#exportSectionList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ps-ex-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--paper);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.ps-ex-item[data-available="true"]:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--edge));
+  background: var(--soft);
+}
+.ps-ex-item[data-available="true"]:has(input:checked) {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--edge));
+  background: color-mix(in srgb, var(--tint) 58%, var(--paper));
+}
+.ps-ex-item[data-available="false"] {
+  background: var(--soft);
+  border-color: var(--edge);
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+.ps-ex-item input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: inherit;
+}
+.ps-ex-item input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ps-ex-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ps-ex-item[data-available="false"] .ps-ex-name {
+  color: var(--muted);
+}
+.ps-ex-meta {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ps-ex-item[data-available="true"] .ps-ex-meta[data-has-count="true"] {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+body.dark .ps-ex-item[data-available="true"] .ps-ex-meta[data-has-count="true"] {
+  background: var(--tint);
+}
+
+#exportSectionHint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+#exportSectionHint[data-state="warn"] {
+  color: var(--warn);
+}
+
+.ps-ex-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding-top: 2px;
+}
+.ps-ex-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.ps-ex-field-full {
+  grid-column: 1 / -1;
+}
+.ps-ex-field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Override reader.css global select sizing on narrow screens */
+#exportDialog select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+#exportDialog select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--edge));
+}
+#exportDialog select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+#exportDialog select:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#exportDialog option {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+#exportOverwriteWarn {
+  margin: 2px 0 0;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--edge));
+}
+
+#exportStatus {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  border: 1px solid var(--edge);
+  background: var(--soft);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#exportStatus[data-state="busy"] {
+  background: var(--soft);
+  border-color: var(--edge);
+  color: var(--muted);
+}
+#exportStatus[data-state="success"] {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--edge));
+  color: var(--accent);
+  font-weight: 500;
+}
+#exportStatus[data-state="error"] {
+  background: color-mix(in srgb, var(--warn) 11%, var(--paper));
+  border-color: color-mix(in srgb, var(--warn) 36%, var(--edge));
+  color: var(--warn);
+}
+
+.ps-ex-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--edge);
+  background: var(--paper);
+  flex: none;
+}
+
+#exportDialog .ps-ex-btn {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#exportDialog .ps-ex-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--edge));
+  background: var(--paper);
+  color: var(--accent);
+}
+#exportDialog .ps-ex-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+#exportDialog .ps-ex-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+#exportDialog .ps-ex-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+body.dark #exportDialog .ps-ex-primary,
+body.dark #exportDialog .ps-ex-primary:hover:not(:disabled) {
+  color: #0e241f;
+}
+
+#exportDialog .ps-ex-primary[data-danger="true"] {
+  border-color: var(--warn);
+  background: var(--warn);
+  color: #ffffff;
+}
+#exportDialog .ps-ex-primary[data-danger="true"]:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: var(--warn);
+  border-color: var(--warn);
+  color: #ffffff;
+}
+body.dark #exportDialog .ps-ex-primary[data-danger="true"],
+body.dark #exportDialog .ps-ex-primary[data-danger="true"]:hover:not(:disabled) {
+  color: #241008;
+}
+
+@media (max-width: 560px) {
+  #exportDialog {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: 92dvh;
+    border-radius: 12px;
+  }
+  .ps-ex-shell {
+    max-height: 92dvh;
+  }
+  .ps-ex-head {
+    padding: 13px 14px 11px;
+  }
+  .ps-ex-content {
+    padding: 12px 14px 14px;
+    gap: 12px;
+  }
+  #exportSectionList,
+  .ps-ex-fields {
+    grid-template-columns: 1fr;
+  }
+  .ps-ex-foot {
+    padding: 10px 14px 12px;
+  }
+}
+
+@media (max-width: 390px) {
+  .ps-ex-head {
+    padding: 11px 12px 10px;
+  }
+  .ps-ex-content {
+    padding: 10px 12px 12px;
+  }
+  .ps-ex-item {
+    padding: 8px 10px;
+  }
+  #exportDialog .ps-ex-btn {
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+}

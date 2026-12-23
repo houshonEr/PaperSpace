@@ -1,0 +1,33 @@
+.shell { position: relative; }
+.ps-splitter {
+  position: absolute;
+  inset-block: 0;
+  width: 10px;
+  z-index: 4;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  color: var(--accent);
+  outline: none;
+}
+.ps-splitter[hidden] { display: none; }
+.ps-splitter.floating { z-index: 9; }
+.ps-splitter[data-side="left"] { transform: translateX(-50%); }
+.ps-splitter[data-side="right"] { transform: translateX(50%); }
+.ps-splitter::before, .ps-splitter::after {
+  content: "";
+  position: absolute;
+  border-radius: 3px;
+  background: currentColor;
+}
+.ps-splitter::after {
+  left: 3px;
+  top: calc(50% - 16px);
+  width: 4px;
+  height: 32px;
+  opacity: .35;
+}
+.ps-splitter::before { inset: 0 4px; opacity: 0; }
+.ps-splitter:is(:hover, :focus-visible, .dragging)::before { opacity: .7; }
+.ps-splitter:is(:hover, :focus-visible, .dragging)::after { opacity: 1; }
+body.ps-resizing, body.ps-resizing * { cursor: col-resize !important; user-select: none !important; }
