@@ -76,6 +76,30 @@ function applyTheme(dark) {
     }
   }
 }
+const PALETTE_LABELS = { lavender: '薰衣草蓝紫', rosepine: '松木羊皮纸' }
+function normalizePalette(name) { return name === 'rosepine' ? 'rosepine' : 'lavender' }
+function applyPalette(name) {
+  const p = normalizePalette(name)
+  document.body.dataset.palette = p
+  const btn = $('paletteBtn')
+  if (btn) {
+    const label = PALETTE_LABELS[p]
+    const nextLabel = PALETTE_LABELS[p === 'lavender' ? 'rosepine' : 'lavender']
+    const span = btn.querySelector('span')
+    if (span) span.textContent = label
+    btn.title = `当前配色：${label}（点击切换为${nextLabel}）`
+    btn.setAttribute('aria-label', btn.title)
+  }
+}
+applyPalette(localStorage.getItem('paper-palette'))
+const paletteBtn = $('paletteBtn')
+if (paletteBtn) {
+  paletteBtn.onclick = () => {
+    const next = document.body.dataset.palette === 'rosepine' ? 'lavender' : 'rosepine'
+    localStorage.setItem('paper-palette', next)
+    applyPalette(next)
+  }
+}
 applyTheme(localStorage.getItem('paper-theme') === 'dark')
 $('themeBtn').onclick = () => {
   const next = !document.body.classList.contains('dark')
@@ -84,6 +108,7 @@ $('themeBtn').onclick = () => {
 }
 window.addEventListener('storage', e => {
   if (e.key === 'paper-theme') applyTheme(e.newValue === 'dark')
+  if (e.key === 'paper-palette') applyPalette(e.newValue)
 })
 $('original').href = $('fallback').href = raw
 $('retry').onclick = () => location.reload()
