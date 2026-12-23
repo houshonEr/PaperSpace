@@ -543,6 +543,63 @@ dialog.cloud-dialog input[type="text"]:focus,dialog.cloud-dialog input[type="pas
 #citeFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
 #citeFields input{display:block;width:100%;margin-top:3px;padding:7px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px}#refActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#refActions button{font-size:13px}
 #wordTools{font-size:13px;color:var(--muted);line-height:1.65}#wordTools summary{cursor:pointer;color:var(--accent);font-weight:600}#wordTools button{margin-top:6px}
+.anim-card{margin:14px 0 0;border:1px solid var(--line);border-radius:11px;background:var(--bg);overflow:hidden}
+.anim-empty{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;flex-wrap:wrap}
+.anim-empty-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.anim-empty-copy strong{font-size:12.5px;color:var(--ink)}
+.anim-empty-copy span{font-size:11.5px;color:var(--muted)}
+.anim-empty-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.anim-gen-btn{background:var(--accent-grad);color:var(--accent-ink);border:1px solid var(--accent);font-size:12px;font-weight:600;padding:6px 11px;border-radius:7px}
+.anim-gen-btn:hover{opacity:.9;background:var(--accent-grad)}
+.anim-sub-btn{border:1px solid var(--line);background:var(--paper);color:var(--muted);font-size:12px;padding:5px 9px;border-radius:7px}
+.anim-sub-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--hover)}
+.anim-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 6px;border-bottom:1px solid var(--line);background:var(--paper)}
+.anim-headline{font-size:12.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.anim-badge{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--tag-summary-bg);color:var(--tag-summary-ink);font-weight:600;white-space:nowrap;flex:none}
+.anim-stage-wrap{position:relative;padding:8px 10px 4px;background:var(--paper)}
+.anim-stage{width:100%;height:auto;display:block;overflow:visible;stroke:none;stroke-width:0}
+.anim-stage text{stroke:none;font-family:inherit}
+.anim-node{cursor:pointer;transition:transform .22s ease,opacity .22s ease}
+.anim-node:hover{opacity:1}
+.anim-flow{stroke-dasharray:6 5;animation:psAnimDash 1.4s linear infinite}
+.anim-paused .anim-flow{animation-play-state:paused}
+.anim-halo{transform-box:fill-box;transform-origin:center;animation:psAnimPulse 1.8s ease-in-out infinite}
+.anim-paused .anim-halo{animation-play-state:paused}
+@keyframes psAnimDash{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+@keyframes psAnimPulse{0%,100%{opacity:.22;transform:scale(1)}50%{opacity:.52;transform:scale(1.13)}}
+@keyframes psAnimFade{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
+.anim-caption{padding:8px 12px 9px;background:var(--bg);border-top:1px solid var(--line);animation:psAnimFade .24s ease}
+.anim-cap-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.anim-stage-pill{font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--tint);color:var(--accent)}
+.anim-step-title{font-size:13px;font-weight:600;color:var(--ink)}
+.anim-metric{margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--tag-anno-bg);color:var(--tag-anno-ink)}
+.anim-step-detail{font-size:12.5px;line-height:1.5;color:var(--muted);margin:0}
+.anim-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;border-top:1px solid var(--line);background:var(--paper);flex-wrap:wrap}
+.anim-dots{display:flex;align-items:center;gap:5px}
+.anim-dot{width:8px;height:8px;padding:0;border-radius:999px;background:var(--line);border:0;transition:all .2s}
+.anim-dot.on{width:20px;background:var(--accent)}
+.anim-ctrl-group{display:flex;align-items:center;gap:4px}
+.anim-ctrl-btn{font-size:11.5px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--muted)}
+.anim-ctrl-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--hover)}
+#animZoomDialog{width:min(780px,94vw);padding:0;overflow:hidden}
+#animZoomDialog .anim-zoom-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--paper)}
+#animZoomDialog .anim-zoom-head h2{margin:0;font-size:16px;overflow-wrap:anywhere}
+#animZoomDialog .anim-zoom-body{padding:14px 18px 18px;background:var(--bg);max-height:78dvh;overflow:auto}
+#animZoomDialog .anim-zoom-stage{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:12px;margin-bottom:12px}
+#animZoomDialog .anim-zoom-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+#animZoomDialog .anim-zoom-item{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:9px 10px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:4px;cursor:pointer}
+#animZoomDialog .anim-zoom-item.on{border-color:var(--accent);background:var(--tint)}
+#animEditDialog{width:min(620px,94vw);padding:0;overflow:hidden}
+#animEditDialog .anim-edit-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--paper)}
+#animEditDialog .anim-edit-head h2{margin:0;font-size:16px}
+#animEditDialog .anim-edit-body{padding:14px 18px;background:var(--bg);max-height:68dvh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#animEditDialog .anim-edit-row{display:grid;grid-template-columns:1fr 140px;gap:8px}
+#animEditDialog .anim-edit-step{border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:10px;display:flex;flex-direction:column;gap:7px}
+#animEditDialog .anim-edit-step-top{display:grid;grid-template-columns:82px 1fr 96px 100px auto;gap:6px;align-items:center}
+#animEditDialog input,#animEditDialog select,#animEditDialog textarea{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--paper);color:var(--ink);margin:0;font-size:12.5px}
+#animEditDialog textarea{width:100%;resize:vertical;min-height:48px}
+#animEditDialog .anim-edit-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper)}
+@media(max-width:600px){#animEditDialog .anim-edit-row,#animEditDialog .anim-edit-step-top{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 34 36" stroke-width="2.3"><path d="M4 6V31H23"/><path d="M9 3V26H28V10L21 3Z" fill="currentColor"/><path d="M14 13H23M14 18H20" stroke="var(--paper)"/></svg>PaperSpace</div>
@@ -731,6 +788,30 @@ dialog.cloud-dialog input[type="text"]:focus,dialog.cloud-dialog input[type="pas
 </div>
 </div>
 <footer class="backup-foot"><button type="button" id="backupCancel">关闭</button></footer>
+</dialog>
+<dialog id="animZoomDialog" aria-labelledby="animZoomTitle">
+<div class="anim-zoom-head"><h2 id="animZoomTitle">论文记忆动画</h2><div class="anim-ctrl-group"><button type="button" id="animZoomPlay" class="anim-ctrl-btn">暂停</button><button type="button" id="animZoomEdit" class="anim-ctrl-btn">编辑</button><button type="button" id="animZoomClose" class="anim-ctrl-btn">关闭</button></div></div>
+<div class="anim-zoom-body"><div id="animZoomStage" class="anim-zoom-stage"></div><div id="animZoomList" class="anim-zoom-list"></div></div>
+</dialog>
+<dialog id="animEditDialog" aria-labelledby="animEditTitle">
+<form id="animEditForm" novalidate>
+<div class="anim-edit-head"><h2 id="animEditTitle">编辑论文记忆动画</h2><button type="button" id="animEditClose" class="anim-ctrl-btn">关闭</button></div>
+<div class="anim-edit-body">
+<div class="anim-edit-row">
+<input id="animEditHeadline" type="text" maxlength="40" placeholder="一句话概括这篇论文干了什么（最多 40 字）" aria-label="一句话概括">
+<select id="animEditScene" aria-label="动画版式">
+<option value="pipeline">流程图（左→右）</option>
+<option value="mechanism">机理链（能量波）</option>
+<option value="comparison">对比提升（对照）</option>
+<option value="cycle">循环闭环（迭代）</option>
+</select>
+</div>
+<div id="animEditSteps"></div>
+<div><button type="button" id="animEditAdd" class="anim-sub-btn">＋ 添加步骤（最多 5 步）</button></div>
+<p id="animEditErr" style="color:var(--gold);font-size:12.5px;margin:0" hidden></p>
+</div>
+<div class="anim-edit-foot"><button type="button" id="animEditDelete" class="anim-sub-btn">清空动画</button><div class="anim-ctrl-group"><button type="button" id="animEditCancel" class="anim-sub-btn">取消</button><button type="submit" id="animEditSave" class="primary">保存动画</button></div></div>
+</form>
 </dialog>
 <dialog id="cloudDialog" class="cloud-dialog" aria-labelledby="cloudDialogTitle" aria-describedby="cloudPrivacyNote">
 <div class="backup-head"><div class="watch-title-wrap"><h2 id="cloudDialogTitle">坚果云 WebDAV 备份与多设备同步</h2><span id="cloudStatusBadge" class="backup-badge" data-state="idle">未连接</span></div>
@@ -2693,6 +2774,7 @@ function detail(){
   '<div id="tags">'+p.topics.map(t=>'<span class="chip">'+dot(t)+'</span>').join('')+
   '<button data-cite>引用</button><button data-edit>'+(p.topics.length?'编辑方向':'＋ 研究方向')+'</button>'+
   '<select id="state" aria-label="阅读状态">'+states.map(s=>'<option '+(s===p.reading?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+  '<div id="detailAnim" class="anim-card" data-paper-id="'+active+'"><div class="anim-empty"><div class="anim-empty-copy"><strong>记忆小动画</strong><span>正在检查已保存的动态图…</span></div></div></div>'+
   '<div id="detailProgress" class="reading-box"'+(prog?'':' hidden')+'><div class="reading-top">'+
   '<span id="detailProgressText">'+(prog?'最近阅读：第 '+prog.page+' / '+prog.pages+' 页':'')+'</span>'+
   '<span id="detailProgressPct">'+(prog?prog.percent+'%':'')+'</span></div>'+
@@ -2708,7 +2790,298 @@ function detail(){
   try{await change(p.sha256,{reading:e.target.value})}catch(err){notify(err.message);detail()}
  }
  $('state').onblur=()=>{if(pendingRender&&!isInteractive()){pendingRender=false;render()}}
+ loadPaperAnimation(p)
  if(!tab)loadOutline(p)
+}
+const animCache=new Map()
+const animUI={key:'',data:null,source:'',step:0,playing:true,timer:null,generating:false,seq:0}
+const ANIM_SCENE_NAMES={pipeline:'流程图',mechanism:'机理链',comparison:'对比',cycle:'循环'}
+const ANIM_ICON_PATHS={
+ question:'M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8m0 3h.01',
+ atom:'M12 12m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M12 4c3.2 0 5.5 3.6 5.5 8s-2.3 8-5.5 8-5.5-3.6-5.5-8 2.3-8 5.5-8ZM4.5 9c2.5-1.8 6.4-1 10 1.4s5.3 5.5 3.5 7.3-6.4 1-10-1.4S2.7 10.8 4.5 9Z',
+ gear:'M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4ZM19.4 13.5l1.1-1.5-1.1-1.5-1.7-.3-.6-1.4 1-1.5-1.4-1.4-1.5 1-1.4-.6-.3-1.7-1.5-1.1-1.5 1.1-.3 1.7-1.4.6-1.5-1-1.4 1.4 1 1.5-.6 1.4-1.7.3-1.1 1.5 1.1 1.5 1.7.3.6 1.4-1 1.5 1.4 1.4 1.5-1 1.4.6.3 1.7 1.5 1.1 1.5-1.1.3-1.7 1.4-.6 1.5 1 1.4-1.4-1-1.5.6-1.4Z',
+ bolt:'M13 3L5 13h6l-1 8 9-11h-6l0-7Z',
+ chart:'M5 19V9m5 10V5m5 14v-7m5 7V8M3 19h18',
+ target:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 3a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z',
+ layers:'M12 4L3 9l9 5 9-5-9-5ZM3 13l9 5 9-5M3 17l9 5 9-5',
+ spark:'M12 3l2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8Z'
+}
+function stopAnimTimer(){if(animUI.timer){clearInterval(animUI.timer);animUI.timer=null}}
+function startAnimTimer(){
+ stopAnimTimer()
+ if(!animUI.playing||!animUI.data||!animUI.data.steps||animUI.data.steps.length<2)return
+ animUI.timer=setInterval(()=>{
+  if(!animUI.data||!animUI.data.steps.length)return
+  animUI.step=(animUI.step+1)%animUI.data.steps.length
+  renderAnimCard()
+  if($('animZoomDialog')?.open)renderAnimZoom()
+ },3200)
+}
+function buildAnimSVG(anim,activeIdx,large){
+ const steps=anim.steps||[]
+ const n=steps.length
+ const W=large?680:360, H=large?215:132
+ const scene=anim.scene||'pipeline'
+ const pts=[]
+ if(scene==='cycle'&&n>=3){
+  const cx=W/2, cy=H/2, rx=large?215:118, ry=large?64:38
+  for(let i=0;i<n;i++){
+   const a=-Math.PI/2+(2*Math.PI*i)/n
+   pts.push([Math.round(cx+rx*Math.cos(a)),Math.round(cy+ry*Math.sin(a))])
+  }
+ }else if(scene==='comparison'&&n>=3){
+  const padX=large?86:48, span=W-padX*2
+  for(let i=0;i<n;i++){
+   const x=Math.round(padX+(n===1?0:span*i/(n-1)))
+   const y=Math.round(i===0?H*0.64:i===n-1?H*0.34:H*0.50)
+   pts.push([x,y])
+  }
+ }else{
+  const padX=large?76:44, span=W-padX*2
+  for(let i=0;i<n;i++){
+   const x=Math.round(padX+(n===1?0:span*i/(n-1)))
+   const y=Math.round(scene==='mechanism'?(H*0.5+(i%2===0?-10:10)):H*0.48)
+   pts.push([x,y])
+  }
+ }
+ const r=large?26:19
+ const fsStage=large?12:10
+ const fsTitle=large?13:10.5
+ let edges=''
+ const edgeCount=scene==='cycle'?n:n-1
+ for(let i=0;i<edgeCount;i++){
+  const [x1,y1]=pts[i], [x2,y2]=pts[(i+1)%n]
+  const isHot=i===activeIdx||(scene==='cycle'&&activeIdx===n-1&&i===n-1)
+  const mx=(x1+x2)/2, my=(y1+y2)/2+(scene==='mechanism'?(i%2===0?-16:16):scene==='cycle'?0:-8)
+  const d=scene==='pipeline'?`M ${x1} ${y1} L ${x2} ${y2}`:`M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`
+  edges+=`<path d="${d}" fill="none" stroke="${isHot?'var(--accent)':'var(--line)'}" stroke-width="${isHot?2.6:1.8}" class="${isHot?'anim-flow':''}" stroke-linecap="round"/>`
+  if(isHot){
+   edges+=`<circle r="${large?4.5:3.5}" fill="var(--accent)"><animateMotion dur="1.4s" repeatCount="indefinite" path="${d}"/></circle>`
+  }
+ }
+ let nodes=''
+ steps.forEach((st,i)=>{
+  const [x,y]=pts[i]
+  const on=i===activeIdx
+  const iconPath=ANIM_ICON_PATHS[st.icon]||ANIM_ICON_PATHS.spark
+  const shortTitle=(st.title||st.stage||'').slice(0,large?10:6)
+  nodes+=`<g class="anim-node" data-anim-step="${i}" transform="translate(${x},${y})" opacity="${on?1:.76}">`
+  if(on){
+   nodes+=`<circle r="${r+7}" fill="var(--accent)" class="anim-halo"/>`
+  }
+  nodes+=`<circle r="${r}" fill="${on?'var(--accent)':'var(--bg)'}" stroke="${on?'var(--accent)':'var(--line)'}" stroke-width="${on?2.2:1.6}"/>`
+  const sc=large?0.95:0.74
+  nodes+=`<g transform="translate(${-12*sc},${-12*sc}) scale(${sc})" fill="none" stroke="${on?'var(--accent-ink)':'var(--ink)'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPath}"/></g>`
+  nodes+=`<text x="0" y="${-r-7}" text-anchor="middle" font-size="${fsStage}" font-weight="600" fill="${on?'var(--accent)':'var(--muted)'}">${esc(st.stage||('步骤'+(i+1)))}</text>`
+  nodes+=`<text x="0" y="${r+(large?18:14)}" text-anchor="middle" font-size="${fsTitle}" font-weight="${on?700:500}" fill="${on?'var(--ink)':'var(--muted)'}">${esc(shortTitle)}</text>`
+  nodes+=`</g>`
+ })
+ return `<svg class="anim-stage${animUI.playing?'':' anim-paused'}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(anim.headline||'论文记忆动画')}">${edges}${nodes}</svg>`
+}
+function renderAnimCard(){
+ const box=$('detailAnim')
+ if(!box||box.dataset.paperId!==active)return
+ if(animUI.generating){
+  box.innerHTML='<div class="anim-empty"><div class="anim-empty-copy"><strong>正在生成记忆小动画…</strong><span>本机离线提炼论文核心流程（约 5–15 秒）</span></div></div>'
+  return
+ }
+ const anim=animUI.data
+ if(!anim){
+  box.innerHTML='<div class="anim-empty"><div class="anim-empty-copy"><strong>论文记忆小动画</strong><span>一键提炼 3–4 步动态机理图，久后一眼回想核心</span></div><div class="anim-empty-actions"><button type="button" id="animGenBtn" class="anim-gen-btn">✨ AI 生成动画</button><button type="button" id="animCreateBtn" class="anim-sub-btn">手动创建</button></div></div>'
+  $('animGenBtn').onclick=()=>generatePaperAnim()
+  $('animCreateBtn').onclick=()=>openAnimEditor(true)
+  return
+ }
+ const steps=anim.steps||[]
+ const idx=Math.min(animUI.step,Math.max(0,steps.length-1))
+ animUI.step=idx
+ const cur=steps[idx]||{}
+ const sceneTag=ANIM_SCENE_NAMES[anim.scene]||'流程图'
+ const srcTag=animUI.source==='edited'?'已自定义':animUI.source==='fallback'?'快速提炼':'AI 动画'
+ box.innerHTML=
+  '<div class="anim-head"><span class="anim-headline" title="'+esc(anim.headline)+'">'+esc(anim.headline)+'</span><span class="anim-badge">'+esc(sceneTag+' · '+srcTag)+'</span></div>'+
+  '<div class="anim-stage-wrap">'+buildAnimSVG(anim,idx,false)+'</div>'+
+  '<div class="anim-caption"><div class="anim-cap-top"><span class="anim-stage-pill">'+esc(cur.stage||('第 '+(idx+1)+' 步'))+'</span><span class="anim-step-title">'+esc(cur.title||'')+'</span>'+(cur.metric?'<span class="anim-metric">'+esc(cur.metric)+'</span>':'')+'</div><p class="anim-step-detail">'+esc(cur.detail||'')+'</p></div>'+
+  '<div class="anim-bar"><div class="anim-dots">'+steps.map((_,i)=>'<button type="button" class="anim-dot'+(i===idx?' on':'')+'" data-anim-step="'+i+'" aria-label="第 '+(i+1)+' 步"></button>').join('')+'</div><div class="anim-ctrl-group"><button type="button" id="animPlayBtn" class="anim-ctrl-btn">'+(animUI.playing?'暂停':'播放')+'</button><button type="button" id="animZoomBtn" class="anim-ctrl-btn">放大</button><button type="button" id="animEditBtn" class="anim-ctrl-btn">编辑</button><button type="button" id="animRegenBtn" class="anim-ctrl-btn">重生成</button></div></div>'
+ box.querySelectorAll('[data-anim-step]').forEach(el=>{
+  el.onclick=()=>{animUI.step=Number(el.dataset.animStep)||0;renderAnimCard();if(animUI.playing)startAnimTimer()}
+ })
+ $('animPlayBtn').onclick=()=>{animUI.playing=!animUI.playing;renderAnimCard();if(animUI.playing)startAnimTimer();else stopAnimTimer()}
+ $('animZoomBtn').onclick=openAnimZoom
+ $('animEditBtn').onclick=()=>openAnimEditor(false)
+ $('animRegenBtn').onclick=()=>generatePaperAnim()
+}
+function renderAnimZoom(){
+ const anim=animUI.data
+ if(!anim)return
+ $('animZoomTitle').textContent=anim.headline||'论文记忆动画'
+ $('animZoomPlay').textContent=animUI.playing?'暂停':'播放'
+ $('animZoomStage').innerHTML=buildAnimSVG(anim,animUI.step,true)
+ $('animZoomStage').querySelectorAll('[data-anim-step]').forEach(el=>{
+  el.onclick=()=>{animUI.step=Number(el.dataset.animStep)||0;renderAnimCard();renderAnimZoom();if(animUI.playing)startAnimTimer()}
+ })
+ $('animZoomList').innerHTML=(anim.steps||[]).map((st,i)=>
+  '<button type="button" class="anim-zoom-item'+(i===animUI.step?' on':'')+'" data-anim-step="'+i+'">'+
+  '<div class="anim-cap-top" style="margin:0"><span class="anim-stage-pill">'+esc(st.stage||('步骤'+(i+1)))+'</span><strong style="font-size:12.5px;color:var(--ink)">'+esc(st.title)+'</strong>'+(st.metric?'<span class="anim-metric">'+esc(st.metric)+'</span>':'')+'</div>'+
+  '<span style="font-size:12px;color:var(--muted);line-height:1.45">'+esc(st.detail)+'</span></button>'
+ ).join('')
+ $('animZoomList').querySelectorAll('[data-anim-step]').forEach(el=>{
+  el.onclick=()=>{animUI.step=Number(el.dataset.animStep)||0;renderAnimCard();renderAnimZoom();if(animUI.playing)startAnimTimer()}
+ })
+}
+function openAnimZoom(){
+ if(!animUI.data)return
+ renderAnimZoom()
+ $('animZoomDialog').showModal()
+}
+function renderAnimEditSteps(steps){
+ const iconOpts=Object.keys(ANIM_ICON_PATHS).map(k=>`<option value="${k}">${k}</option>`).join('')
+ $('animEditSteps').innerHTML=steps.map((st,i)=>
+  `<div class="anim-edit-step" data-idx="${i}"><div class="anim-edit-step-top">`+
+  `<input class="ae-stage" maxlength="10" value="${esc(st.stage||'')}" placeholder="阶段">`+
+  `<input class="ae-title" maxlength="16" value="${esc(st.title||'')}" placeholder="步骤短标题">`+
+  `<select class="ae-icon">${iconOpts.replace(`value="${st.icon||'spark'}"`,`value="${st.icon||'spark'}" selected`)}</select>`+
+  `<input class="ae-metric" maxlength="20" value="${esc(st.metric||'')}" placeholder="关键数值(可选)">`+
+  `<button type="button" class="anim-sub-btn ae-del" ${steps.length<=2?'disabled':''}>删除</button>`+
+  `</div><textarea class="ae-detail" maxlength="65" placeholder="直观说明这一步做了什么或发现了什么（最多 65 字）">${esc(st.detail||'')}</textarea></div>`
+ ).join('')
+ $('animEditSteps').querySelectorAll('.ae-del').forEach(btn=>{
+  btn.onclick=()=>{
+   const cur=collectAnimEditSteps()
+   const idx=Number(btn.closest('.anim-edit-step').dataset.idx)
+   if(cur.length>2){cur.splice(idx,1);renderAnimEditSteps(cur)}
+  }
+ })
+ $('animEditAdd').disabled=steps.length>=5
+}
+function collectAnimEditSteps(){
+ return [...$('animEditSteps').querySelectorAll('.anim-edit-step')].map(el=>({
+  stage:el.querySelector('.ae-stage').value.trim(),
+  title:el.querySelector('.ae-title').value.trim(),
+  icon:el.querySelector('.ae-icon').value,
+  metric:el.querySelector('.ae-metric').value.trim(),
+  detail:el.querySelector('.ae-detail').value.trim()
+ }))
+}
+function openAnimEditor(isNew){
+ const p=current()
+ if(!p)return
+ const base=(!isNew&&animUI.data)?animUI.data:{
+  headline:(p.title||'论文核心流程').slice(0,36),
+  scene:'pipeline',
+  steps:[
+   {stage:'问题',title:'研究问题',detail:'',icon:'question',metric:''},
+   {stage:'方法',title:'核心方法',detail:'',icon:'gear',metric:''},
+   {stage:'结论',title:'关键发现',detail:'',icon:'target',metric:''}
+  ]
+ }
+ $('animEditHeadline').value=base.headline||''
+ $('animEditScene').value=base.scene||'pipeline'
+ $('animEditErr').hidden=true
+ $('animEditDelete').hidden=!animUI.data
+ renderAnimEditSteps(base.steps||[])
+ $('animEditDialog').showModal()
+}
+async function loadPaperAnimation(p){
+ stopAnimTimer()
+ const key=p.sha256
+ const seq=++animUI.seq
+ animUI.key=key
+ animUI.step=0
+ animUI.generating=false
+ if(animCache.has(key)){
+  const cached=animCache.get(key)
+  animUI.data=cached.animation
+  animUI.source=cached.source
+  renderAnimCard()
+  startAnimTimer()
+  return
+ }
+ animUI.data=null
+ animUI.source=''
+ renderAnimCard()
+ try{
+  const res=await fetch('/animation/'+key)
+  if(!res.ok)throw new Error('加载失败')
+  const d=await res.json()
+  if(animUI.seq!==seq||active!==key)return
+  animCache.set(key,{animation:d.animation||null,source:d.source||''})
+  animUI.data=d.animation||null
+  animUI.source=d.source||''
+  renderAnimCard()
+  startAnimTimer()
+ }catch{
+  if(animUI.seq!==seq||active!==key)return
+  animUI.data=null
+  renderAnimCard()
+ }
+}
+async function generatePaperAnim(){
+ const p=current()
+ if(!p||animUI.generating)return
+ const key=p.sha256
+ stopAnimTimer()
+ animUI.generating=true
+ renderAnimCard()
+ try{
+  const res=await fetch('/animation/'+key+'/generate',{method:'POST',headers:{'X-Key':'__TOKEN__','Content-Type':'application/json'},body:'{}'})
+  const d=await res.json()
+  if(!res.ok)throw new Error(d.error||'生成失败')
+  animCache.set(key,{animation:d.animation,source:d.source||'ai'})
+  if(active===key){
+   animUI.generating=false
+   animUI.data=d.animation
+   animUI.source=d.source||'ai'
+   animUI.step=0
+   animUI.playing=true
+   renderAnimCard()
+   startAnimTimer()
+   notify(d.source==='fallback'?'已基于论文内容快速生成可编辑记忆动画':'已生成本机 AI 记忆动画')
+  }
+ }catch(err){
+  if(active===key){
+   animUI.generating=false
+   renderAnimCard()
+  }
+  notify(err.message||'记忆动画生成失败')
+ }
+}
+$('animZoomClose').onclick=()=>$('animZoomDialog').close()
+$('animZoomPlay').onclick=()=>{animUI.playing=!animUI.playing;renderAnimCard();renderAnimZoom();if(animUI.playing)startAnimTimer();else stopAnimTimer()}
+$('animZoomEdit').onclick=()=>{$('animZoomDialog').close();openAnimEditor(false)}
+$('animEditClose').onclick=()=>$('animEditDialog').close()
+$('animEditCancel').onclick=()=>$('animEditDialog').close()
+$('animEditAdd').onclick=()=>{
+ const cur=collectAnimEditSteps()
+ if(cur.length<5){cur.push({stage:'补充',title:'',detail:'',icon:'spark',metric:''});renderAnimEditSteps(cur)}
+}
+$('animEditDelete').onclick=async()=>{
+ const p=current();if(!p)return
+ try{
+  const res=await fetch('/animation/'+p.sha256+'/delete',{method:'POST',headers:{'X-Key':'__TOKEN__','Content-Type':'application/json'},body:'{}'})
+  if(!res.ok)throw new Error('清空失败')
+  animCache.set(p.sha256,{animation:null,source:''})
+  animUI.data=null;animUI.source='';stopAnimTimer()
+  $('animEditDialog').close();renderAnimCard();notify('已清空本篇记忆动画')
+ }catch(err){notify(err.message)}
+}
+$('animEditForm').onsubmit=async e=>{
+ e.preventDefault()
+ const p=current();if(!p)return
+ const payload={headline:$('animEditHeadline').value.trim(),scene:$('animEditScene').value,steps:collectAnimEditSteps()}
+ const errBox=$('animEditErr')
+ errBox.hidden=true
+ try{
+  const res=await fetch('/animation/'+p.sha256,{method:'POST',headers:{'X-Key':'__TOKEN__','Content-Type':'application/json'},body:JSON.stringify(payload)})
+  const d=await res.json()
+  if(!res.ok)throw new Error(d.error||'保存失败')
+  animCache.set(p.sha256,{animation:d.animation,source:d.source||'edited'})
+  animUI.data=d.animation;animUI.source=d.source||'edited';animUI.step=0;animUI.playing=true
+  $('animEditDialog').close();renderAnimCard();startAnimTimer();notify('已保存论文记忆动画')
+ }catch(err){
+  errBox.textContent=err.message||'保存失败，请检查至少填写 2 个有效步骤'
+  errBox.hidden=false
+ }
 }
 let choices,checked,editing
 const topicSuggest={key:'',seq:0,phase:'idle',items:[],message:'',error:'',abort:null}

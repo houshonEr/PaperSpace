@@ -1791,3 +1791,182 @@ def export_summary_markdown(paper_meta, doc_data, cached_entry, model_name):
         emit_items('局限性', lim.get('items') or [])
 
     return '\n'.join(lines).rstrip() + '\n'
+
+
+# ---------------- Paper Memory Animation (Offline SVG Storyboard) ----------------
+
+ANIMATION_SCENES = ('mechanism', 'pipeline', 'comparison', 'cycle')
+ANIMATION_ICONS = ('question', 'atom', 'gear', 'bolt', 'chart', 'target', 'layers', 'spark')
+_DEFAULT_STAGES = ('背景', '方法', '机理', '发现', '结论')
+_DEFAULT_ICONS = ('question', 'gear', 'atom', 'chart', 'target')
+
+
+def _clean_line(text, limit):
+    s = re.sub(r'\s+', ' ', str(text or '')).strip()
+    if len(s) > limit:
+        s = s[: max(1, limit - 1)].rstrip('，。；;,:： ') + '…'
+    return s
+
+
+def normalize_animation(data, title='', strict=False):
+    if not isinstance(data, dict):
+        raise ValueError('动画数据格式无效')
+    scene = str(data.get('scene') or 'pipeline').strip().lower()
+    if scene not in ANIMATION_SCENES:
+        scene = 'pipeline'
+    headline = _clean_line(data.get('headline') or title or '论文核心流程', 40)
+    raw_steps = data.get('steps')
+    if not isinstance(raw_steps, list):
+        raise ValueError('动画步骤列表无效')
+    steps = []
+    for idx, item in enumerate(raw_steps[:5]):
+        if not isinstance(item, dict):
+            continue
+        st_title = _clean_line(item.get('title'), 16)
+        st_detail = _clean_line(item.get('detail'), 65)
+        if not st_title and not st_detail:
+            continue
+        stage = _clean_line(item.get('stage') or _DEFAULT_STAGES[min(idx, len(_DEFAULT_STAGES) - 1)], 10)
+        icon = str(item.get('icon') or _DEFAULT_ICONS[min(idx, len(_DEFAULT_ICONS) - 1)]).strip().lower()
+        if icon not in ANIMATION_ICONS:
+            icon = _DEFAULT_ICONS[min(idx, len(_DEFAULT_ICONS) - 1)]
+        metric = _clean_line(item.get('metric'), 20)
+        steps.append(dict(
+            stage=stage,
+            title=st_title or stage,
+            detail=st_detail or st_title or stage,
+            icon=icon,
+            metric=metric,
+        ))
+    if len(steps) < 2:
+        if strict:
+            raise ValueError('记忆动画至少需要 2 个步骤')
+        raise ValueError('生成的有效步骤不足')
+    return dict(headline=headline, scene=scene, steps=steps)
+
+
+def _first_item_text(section):
+    if not isinstance(section, dict):
+        return ''
+    items = section.get('items') or []
+    if items and isinstance(items[0], dict):
+        return str(items[0].get('text') or '').strip()
+    return str(section.get('text') or '').strip()
+
+
+def build_fallback_animation(title, imported_text='', ai_summary=None, doc_data=None):
+    steps = []
+    headline = _clean_line(title or '论文核心流程', 36)
+
+    if isinstance(ai_summary, dict):
+        ov = _first_item_text(ai_summary.get('overview'))
+        if ov:
+            headline = _clean_line(ov, 36)
+        prob = _first_item_text(ai_summary.get('problem'))
+        meth = _first_item_text(ai_summary.get('method'))
+        res = _first_item_text(ai_summary.get('results_conclusions'))
+        lim = _first_item_text(ai_summary.get('limitations'))
+        if prob:
+            steps.append(dict(stage='问题', title='研究问题', detail=_clean_line(prob, 60), icon='question', metric=''))
+        if meth:
+            steps.append(dict(stage='方法', title='核心方案', detail=_clean_line(meth, 60), icon='gear', metric=''))
+        if res:
+            m = _QUANT_RE.search(res)
+            steps.append(dict(stage='结果', title='关键发现', detail=_clean_line(res, 60), icon='chart', metric=_clean_line(m.group(0), 16) if m else ''))
+        if lim:
+            steps.append(dict(stage='局限', title='边界与展望', detail=_clean_line(lim, 60), icon='target', metric=''))
+
+    if len(steps) < 2 and imported_text:
+        lines = [re.sub(r'^[\-\*•\d\.、\s#]+', '', ln).strip() for ln in imported_text.splitlines()]
+        lines = [ln for ln in lines if len(ln) >= 10]
+        if lines:
+            headline = _clean_line(lines[0], 36)
+            for idx, ln in enumerate(lines[:4]):
+                m = _QUANT_RE.search(ln)
+                steps.append(dict(
+                    stage=_DEFAULT_STAGES[min(idx, len(_DEFAULT_STAGES) - 1)],
+                    title=_clean_line(ln, 12),
+                    detail=_clean_line(ln, 60),
+                    icon=_DEFAULT_ICONS[min(idx, len(_DEFAULT_ICONS) - 1)],
+                    metric=_clean_line(m.group(0), 16) if m else '',
+                ))
+
+    if len(steps) < 2 and isinstance(doc_data, dict):
+        paras = [p.get('text', '').strip() for p in (doc_data.get('paragraphs') or []) if len((p.get('text') or '').strip()) >= 25]
+        outline = [o.get('title', '').strip() for o in (doc_data.get('outline') or []) if (o.get('title') or '').strip()]
+        if paras:
+            steps.append(dict(stage='背景', title='研究切入点', detail=_clean_line(paras[0], 60), icon='question', metric=''))
+        if len(paras) >= 2:
+            steps.append(dict(stage='方法', title=_clean_line(outline[1] if len(outline) > 1 else '方法与设计', 12), detail=_clean_line(paras[len(paras) // 3], 60), icon='gear', metric=''))
+        if len(paras) >= 3:
+            last = paras[-1]
+            m = _QUANT_RE.search(last)
+            steps.append(dict(stage='结论', title='主要发现', detail=_clean_line(last, 60), icon='target', metric=_clean_line(m.group(0), 16) if m else ''))
+
+    while len(steps) < 3:
+        idx = len(steps)
+        defaults = [
+            dict(stage='问题', title='研究目标', detail=_clean_line(title or '明确本文研究的核心科学或工程问题。', 60), icon='question', metric=''),
+            dict(stage='方法', title='实验与模型', detail='采用理论分析、数值模拟或实验测量探究关键机制。', icon='gear', metric=''),
+            dict(stage='结论', title='核心结论', detail='总结主要定量发现与应用价值，可点击「编辑」补充细节。', icon='target', metric=''),
+        ]
+        steps.append(defaults[idx])
+
+    return normalize_animation(dict(headline=headline, scene='pipeline', steps=steps[:4]), title=title)
+
+
+def _animation_source_text(title, imported_text='', ai_summary=None, doc_data=None):
+    parts = [f'论文标题：{title or "未命名论文"}']
+    if isinstance(ai_summary, dict):
+        for label, key in (('概述', 'overview'), ('研究问题', 'problem'), ('方法', 'method'), ('结果与结论', 'results_conclusions')):
+            txt = _first_item_text(ai_summary.get(key))
+            if txt:
+                parts.append(f'{label}：{txt}')
+    if imported_text:
+        parts.append('导入总结：\n' + imported_text[:2000])
+    if len('\n'.join(parts)) < 350 and isinstance(doc_data, dict):
+        outline = [o.get('title', '') for o in (doc_data.get('outline') or [])[:10] if o.get('title')]
+        if outline:
+            parts.append('章节目录：' + ' / '.join(outline))
+        paras = [p.get('text', '').strip() for p in (doc_data.get('paragraphs') or []) if len((p.get('text') or '').strip()) >= 25]
+        if paras:
+            sample = paras[:3] + (paras[-2:] if len(paras) > 3 else [])
+            parts.append('正文摘录：\n' + '\n'.join(p[:420] for p in sample))
+    return '\n\n'.join(parts)[:3200]
+
+
+def generate_paper_animation(title, pdf_path, sha256, imported_text='', ai_summary=None, cancelled=lambda: False):
+    doc_data = None
+    if not imported_text and not ai_summary:
+        doc_data = extract_document_structure(pdf_path, sha256, title or '')
+
+    if not translation.CONTEXT_MODEL.is_file():
+        return build_fallback_animation(title, imported_text, ai_summary, doc_data), 'fallback'
+
+    context = _animation_source_text(title, imported_text, ai_summary, doc_data)
+    system = (
+        '你是学术论文视觉化助手。请把论文提炼为一个 3 到 4 步的中文「记忆小动画」分镜 JSON，'
+        '帮助读者几个月后一眼回忆起这篇论文干了什么。'
+        '只输出严格 JSON 对象，不要解释或代码块。字段格式：\n'
+        '{"headline":"一句话直白概括论文干了什么(<=26字)",'
+        '"scene":"mechanism|pipeline|comparison|cycle之一",'
+        '"steps":[{"stage":"问题|方法|机理|实验|结论之一",'
+        '"title":"短标题(<=10字)",'
+        '"detail":"直白说明这一步做了什么或发现什么(<=36字)",'
+        '"icon":"question|atom|gear|bolt|chart|target|layers|spark之一",'
+        '"metric":"可选关键数值或核心词(<=12字，无则空字符串)"}]}'
+    )
+    messages = [
+        {'role': 'system', 'content': system},
+        {'role': 'user', 'content': context},
+    ]
+    try:
+        raw = _call_local_qwen(messages, max_tokens=650, cancelled=cancelled, deadline=time.monotonic() + 90)
+        parsed = _extract_json_object(raw)
+        if parsed:
+            return normalize_animation(parsed, title=title), 'ai'
+    except TimeoutError:
+        raise
+    except Exception:
+        pass
+    return build_fallback_animation(title, imported_text, ai_summary, doc_data), 'fallback'

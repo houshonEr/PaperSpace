@@ -2607,6 +2607,55 @@ def _summary_model_info():
         return 'Qwen3-4B-Instruct-2507-Q4_K_M.gguf', False, str(exc) or '本机大模型服务尚未就绪'
 
 
+def get_animation_state(key):
+    meta, _ = _resolve_paper_pdf(key)
+    saved = lib.get_paper_animation(key)
+    _, model_available, _ = _summary_model_info()
+    return dict(
+        sha256=key,
+        title=meta['title'] or '',
+        model_available=model_available,
+        animation=saved['animation'] if saved else None,
+        source=saved['source'] if saved else '',
+        updated_at=saved['updated_at'] if saved else '',
+    )
+
+
+def generate_animation_for_paper(key, cancelled=lambda: False):
+    meta, pdf_path = _resolve_paper_pdf(key)
+    model_name, _, _ = _summary_model_info()
+    with closing(_read_db()) as db:
+        imp_row = db.execute('SELECT content FROM imported_summaries WHERE sha256=?', (key,)).fetchone()
+        imported_text = (imp_row[0] or '').strip() if imp_row else ''
+        cached_sum = summary.get_cached_summary(db, key, model_name, summary.SUMMARY_VERSION)
+        ai_sum = cached_sum['summary'] if cached_sum else None
+    anim, source = summary.generate_paper_animation(
+        meta['title'] or '',
+        pdf_path,
+        key,
+        imported_text=imported_text,
+        ai_summary=ai_sum,
+        cancelled=cancelled,
+    )
+    saved = lib.save_paper_animation(key, anim, source=source)
+    return dict(sha256=key, **saved)
+
+
+def save_animation_for_paper(key, payload):
+    meta, _ = _resolve_paper_pdf(key)
+    if not isinstance(payload, dict):
+        raise ValueError('动画内容格式无效')
+    anim = summary.normalize_animation(payload, title=meta['title'] or '', strict=True)
+    saved = lib.save_paper_animation(key, anim, source='edited')
+    return dict(sha256=key, **saved)
+
+
+def delete_animation_for_paper(key):
+    _resolve_paper_pdf(key)
+    lib.delete_paper_animation(key)
+    return dict(sha256=key, deleted=True)
+
+
 def get_summary_state(key):
     meta, pdf_path = _resolve_paper_pdf(key)
     doc_data = summary.extract_document_structure(pdf_path, key, meta.get('title') or '')
@@ -3533,6 +3582,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(imported_summary(route_path.rsplit('/', 1)[1]))
             except Exception as e:
                 return self.handle_write_error(e)
+        if re.fullmatch('/animation/[0-9a-f]{64}', route_path):
+            try:
+                return self.reply(get_animation_state(route_path[11:]))
+            except Exception as e:
+                return self.handle_write_error(e)
         if re.fullmatch('/summary/[0-9a-f]{64}', route_path):
             try:
                 return self.reply(get_summary_state(route_path[9:]))
@@ -3727,6 +3781,16 @@ class Handler(BaseHTTPRequestHandler):
                 key = self.path[11:-6]
                 payload = self.read_json_body(1024)
                 return self.reply(clear_bilingual_cache(key, payload))
+            elif re.fullmatch('/animation/[0-9a-f]{64}/generate', self.path):
+                key = self.path[11:-9]
+                return self.reply(generate_animation_for_paper(key, self.translation_cancelled))
+            elif re.fullmatch('/animation/[0-9a-f]{64}/delete', self.path):
+                key = self.path[11:-7]
+                return self.reply(delete_animation_for_paper(key))
+            elif re.fullmatch('/animation/[0-9a-f]{64}', self.path):
+                key = self.path[11:]
+                payload = self.read_json_body(32768)
+                return self.reply(save_animation_for_paper(key, payload))
             elif re.fullmatch('/summary/[0-9a-f]{64}/generate', self.path):
                 key = self.path[9:-9]
                 payload = self.read_json_body(MAX_SUMMARY_BODY)

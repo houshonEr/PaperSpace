@@ -1047,6 +1047,11 @@ class Library:
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL,
             PRIMARY KEY (sha256, model_id, summary_version))""")
+        self.db.execute("""CREATE TABLE IF NOT EXISTS paper_animations(
+            sha256 TEXT PRIMARY KEY,
+            animation_json TEXT NOT NULL,
+            source TEXT NOT NULL DEFAULT 'ai',
+            updated_at TEXT NOT NULL)""")
         self.covers = self.local / '缩略图'
         self.covers.mkdir(exist_ok=True)
         self.seen = {}
@@ -1705,6 +1710,51 @@ class Library:
                 'pending': len(next_pending),
                 'error': transient_error,
             }
+
+
+    def get_paper_animation(self, sha256):
+        db = sqlite3.connect(self.local / 'library.db', timeout=10)
+        try:
+            row = db.execute(
+                'SELECT animation_json, source, updated_at FROM paper_animations WHERE sha256=?',
+                (sha256,),
+            ).fetchone()
+        finally:
+            db.close()
+        if not row:
+            return None
+        try:
+            data = json.loads(row[0])
+        except Exception:
+            return None
+        return dict(animation=data, source=row[1] or 'ai', updated_at=row[2] or '')
+
+    def save_paper_animation(self, sha256, animation_data, source='ai'):
+        now = time.strftime('%Y-%m-%dT%H:%M:%S')
+        raw = json.dumps(animation_data, ensure_ascii=False, separators=(',', ':'))
+        db = sqlite3.connect(self.local / 'library.db', timeout=10)
+        try:
+            with db:
+                db.execute(
+                    """INSERT INTO paper_animations(sha256, animation_json, source, updated_at)
+                       VALUES(?, ?, ?, ?)
+                       ON CONFLICT(sha256) DO UPDATE SET
+                       animation_json=excluded.animation_json,
+                       source=excluded.source,
+                       updated_at=excluded.updated_at""",
+                    (sha256, raw, source, now),
+                )
+        finally:
+            db.close()
+        return dict(animation=animation_data, source=source, updated_at=now)
+
+    def delete_paper_animation(self, sha256):
+        db = sqlite3.connect(self.local / 'library.db', timeout=10)
+        try:
+            with db:
+                db.execute('DELETE FROM paper_animations WHERE sha256=?', (sha256,))
+        finally:
+            db.close()
 
 
 def main():

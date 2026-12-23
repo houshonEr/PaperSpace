@@ -13,7 +13,7 @@ def build():
         raise ValueError('Python ZIP checksum mismatch')
     output=Path(sys.argv[2]).resolve()
     with TemporaryDirectory(dir=output.parent) as t:
-        folder=Path(t)/'PaperSpace-10.11'
+        folder=Path(t)/'PaperSpace-10.12'
         files=json.loads((root/'distribution.json').read_text('utf8'))
         for name in files+['distribution.json']:
             src=root/name

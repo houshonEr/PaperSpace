@@ -3,7 +3,7 @@
 > 一款运行在本机的中文 PDF 论文管理、阅读、翻译与研究脉络整理工具。  
 > **开箱即用 · 完全离线运行 · 数据完全留在本地**
 
-![Version](https://img.shields.io/badge/version-10.11-5a6cf0)
+![Version](https://img.shields.io/badge/version-10.12-5a6cf0)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0ea5e9)
 ![Runtime](https://img.shields.io/badge/runtime-Built--in%20Python%203.11-16a34a)
 ![Offline](https://img.shields.io/badge/AI%20%26%20Translate-100%25%20Local%20Offline-7c3aed)
@@ -12,6 +12,7 @@
 
 ## 核心功能
 
+- **论文记忆小动画**：在论文详情页顶部常驻 3–5 步交互式 SVG 动态机理/流程图，支持本机 AI 自动提炼生成（无大模型时也可快速提炼）、播放/暂停、放大预览与可视化编辑，久后一眼回想论文干了什么。
 - **双主题配色与深浅模式**：内置 **薰衣草蓝紫**（Catppuccin Latte / Mocha）与 **松木羊皮纸**（Rosé Pine Dawn / Moon）两套高颜值主题，顶部一键切换，支持浅色 / 深色并在首页、阅读器与研究脉络间自动同步。
 - **论文库管理**：拖拽批量导入 PDF、自动监控下载目录归档、按研究方向/阅读状态/收藏与阅读成果多维筛选，支持文献题录补全与跨文献全文检索。
 - **内置 PDF 阅读器**：章节大纲与缩略图导航、自动记忆阅读位置、暗色模式、多色高亮、批注与整篇笔记。
@@ -27,7 +28,7 @@
 ## Windows 64 位快速开始
 
 1. **下载免安装程序包**  
-   打开右侧 **[Releases → PaperSpace 10.11](https://github.com/houshonEr/PaperSpace/releases/tag/v10.11)**，下载附件 **`PaperSpace-10.11-Windows-x64.zip`**。  
+   打开右侧 **[Releases → PaperSpace 10.12](https://github.com/houshonEr/PaperSpace/releases/tag/v10.12)**，下载附件 **`PaperSpace-10.12-Windows-x64.zip`**。  
    > 请勿下载 `Source code` 或使用 `Code → Download ZIP`，源码包不含内置 Python 运行环境。
 2. **解压并启动**  
    右键全部解压到可写目录（例如 `D:\Apps\PaperSpace`），保留完整文件夹结构，双击 **`打开论文库.vbs`** 即可启动（无需单独安装 Python；若系统禁用 VBScript，可双击 **`备用启动.cmd`**）。
@@ -86,7 +87,7 @@
 
 ```powershell
 python -m pip install -r PaperSpace/requirements.txt -c runtime-lock.txt
-python build_windows.py python-3.11.9-embed-amd64.zip PaperSpace-10.11-Windows-x64.zip
+python build_windows.py python-3.11.9-embed-amd64.zip PaperSpace-10.12-Windows-x64.zip
 ```
 
 构建器按 `distribution.json` 清单复制程序并验证运行环境文件。开发测试仅使用临时库；界面回归脚本依赖开发机的 Playwright 和 Edge 路径。
