@@ -17,3 +17,19 @@
 *.part
 /PaperSpace/翻译模型/*
 !/PaperSpace/翻译模型/模型说明.md
+
+# Personal notes, restored libraries, local backups and credentials
+/本地备份/
+/恢复副本/
+/阅读成果/
+英汉术语表.txt
+*-阅读成果.md
+*-阅读成果.docx
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.bak
+*.bundle
+*.dpapi
